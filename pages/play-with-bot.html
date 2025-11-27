@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Selection Game</title>
+    <link rel="stylesheet" href="../css/bot-game.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">Color Selection Game</h1>
+        
+        <div class="game-instructions">
+            Choose a color before time runs out! The player who picks the least chosen color wins!
+        </div>
+
+        <div class="ready-section" id="readySection">
+            <button class="ready-btn" id="readyBtn" onclick="startGame()">Ready to Play</button>
+        </div>
+
+        <div class="timer-container" id="timerContainer" style="display: none;">
+            <div class="timer" id="timer">25</div>
+            <div class="timer-label">seconds remaining</div>
+        </div>
+
+        <div class="total-players" id="totalPlayersContainer" style="display: none;">
+            Total Players: <span id="totalPlayers">0</span>
+        </div>
+
+        <div class="colors-grid" id="colorsGrid" style="display: none;">
+            <div class="color-option red" data-color="red">
+                RED
+                <div class="player-count" id="count-red">0</div>
+            </div>
+            <div class="color-option yellow" data-color="yellow">
+                YELLOW
+                <div class="player-count" id="count-yellow">0</div>
+            </div>
+            <div class="color-option white" data-color="white">
+                WHITE
+                <div class="player-count" id="count-white">0</div>
+            </div>
+            <div class="color-option black" data-color="black">
+                BLACK
+                <div class="player-count" id="count-black">0</div>
+            </div>
+            <div class="color-option blue" data-color="blue">
+                BLUE
+                <div class="player-count" id="count-blue">0</div>
+            </div>
+            <div class="color-option green" data-color="green">
+                GREEN
+                <div class="player-count" id="count-green">0</div>
+            </div>
+        </div>
+
+        <div class="distribution-chart" id="distributionChart" style="display: none;">
+            <h3>Bot color distribution</h3>
+            <div class="chart-row">
+                <span class="chart-label">Red</span>
+                <div class="chart-bar">
+                    <div class="chart-fill red" id="bar-red">0</div>
+                </div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">Yellow</span>
+                <div class="chart-bar">
+                    <div class="chart-fill yellow" id="bar-yellow">0</div>
+                </div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">White</span>
+                <div class="chart-bar">
+                    <div class="chart-fill white" id="bar-white">0</div>
+                </div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">Black</span>
+                <div class="chart-bar">
+                    <div class="chart-fill black" id="bar-black">0</div>
+                </div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">Blue</span>
+                <div class="chart-bar">
+                    <div class="chart-fill blue" id="bar-blue">0</div>
+                </div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">Green</span>
+                <div class="chart-bar">
+                    <div class="chart-fill green" id="bar-green">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-status" id="gameStatus">Click "Ready to Play" to start!</div>
+        
+        <button class="restart-btn" id="restartBtn" onclick="restartGame()" style="display: none;">Play Again</button>
+    </div>
+
+    <script src="../js/bot-game.js"></script>
+</body>
+</html>

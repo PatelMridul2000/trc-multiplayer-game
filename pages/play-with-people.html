@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRC - Play with Real People</title>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 900px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57, #ff9ff3);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .connection-status {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .connection-status.connected {
+            background: rgba(67, 233, 123, 0.3);
+            color: #43e97b;
+        }
+
+        .connection-status.disconnected {
+            background: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+        }
+
+        .room-selection {
+            margin: 20px 0;
+        }
+
+        .rooms-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .room-card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .room-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        .room-card.can-start {
+            border-color: #43e97b;
+        }
+
+        .room-card h4 {
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .room-card p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .game-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .info-card h3 {
+            margin-bottom: 10px;
+            color: #ffd700;
+            font-size: 0.9rem;
+        }
+
+        .info-card div {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .countdown {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .colors-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .color-option {
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .color-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-option.selected {
+            border-color: #ffd700;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .color-option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .red { background: linear-gradient(135deg, #ff6b6b, #ee5a52); }
+        .blue { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .green { background: linear-gradient(135deg, #96ceb4, #74b49b); }
+        .yellow { background: linear-gradient(135deg, #feca57, #ff9ff3); }
+        .purple { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+        .orange { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
+
+        .player-count {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .distribution-chart {
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .distribution-chart h3 {
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            height: 30px;
+        }
+
+        .chart-label {
+            width: 80px;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .chart-fill {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+
+        .game-controls {
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn.ready-btn {
+            background: linear-gradient(45deg, #43e97b, #38f9d7);
+        }
+
+        .winner-announcement {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .game-phase {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .error-message {
+            background: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .colors-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .countdown {
+                font-size: 3rem;
+            }
+
+            .rooms-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>TRC - The Room of Colors</h1>
+        
+        <div class="connection-status disconnected" id="connectionStatus">
+            Connecting to server...
+        </div>
+
+        <!-- Room Selection Screen -->
+        <div id="roomSelectionScreen">
+            <div class="room-selection">
+                <h2>Select a Room</h2>
+                <p style="margin: 10px 0; opacity: 0.9;">Minimum 10 players required to start</p>
+                <button class="btn" onclick="refreshRooms()">Refresh Rooms</button>
+                <div class="rooms-list" id="roomsList">
+                    <p>Loading rooms...</p>
+                </div>
+                <button class="btn ready-btn" onclick="createNewRoom()">Create New Room</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" style="display: none;">
+            <div class="game-info">
+                <div class="info-card">
+                    <h3>Room ID</h3>
+                    <div id="roomIdDisplay">-</div>
+                </div>
+                <div class="info-card">
+                    <h3>Players</h3>
+                    <div id="totalPlayers">0/100</div>
+                </div>
+                <div class="info-card">
+                    <h3>Status</h3>
+                    <div id="roomStatus">Waiting</div>
+                </div>
+            </div>
+
+            <div class="game-phase" id="gamePhase">Waiting for players to join...</div>
+
+            <div id="countdownContainer" style="display: none;">
+                <div class="countdown" id="countdown">25</div>
+                <div>Choose your color wisely!</div>
+            </div>
+
+            <div class="colors-grid" id="colorsGrid" style="display: none;">
+                <div class="color-option red" data-color="red">
+                    RED
+                    <div class="player-count" id="redCount">0</div>
+                </div>
+                <div class="color-option blue" data-color="blue">
+                    BLUE
+                    <div class="player-count" id="blueCount">0</div>
+                </div>
+                <div class="color-option green" data-color="green">
+                    GREEN
+                    <div class="player-count" id="greenCount">0</div>
+                </div>
+                <div class="color-option yellow" data-color="yellow">
+                    YELLOW
+                    <div class="player-count" id="yellowCount">0</div>
+                </div>
+                <div class="color-option purple" data-color="purple">
+                    PURPLE
+                    <div class="player-count" id="purpleCount">0</div>
+                </div>
+                <div class="color-option orange" data-color="orange">
+                    ORANGE
+                    <div class="player-count" id="orangeCount">0</div>
+                </div>
+            </div>
+
+            <div class="distribution-chart" id="distributionChart" style="display: none;">
+                <h3>Real-time Color Distribution</h3>
+                <div class="chart-bar">
+                    <div class="chart-label">Red:</div>
+                    <div class="chart-fill red" id="redBar" style="width: 0%;">0</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Blue:</div>
+                    <div class="chart-fill blue" id="blueBar" style="width: 0%;">0</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Green:</div>
+                    <div class="chart-fill green" id="greenBar" style="width: 0%;">0</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Yellow:</div>
+                    <div class="chart-fill yellow" id="yellowBar" style="width: 0%;">0</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Purple:</div>
+                    <div class="chart-fill purple" id="purpleBar" style="width: 0%;">0</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Orange:</div>
+                    <div class="chart-fill orange" id="orangeBar" style="width: 0%;">0</div>
+                </div>
+            </div>
+
+            <div id="winnerAnnouncement" class="winner-announcement" style="display: none;"></div>
+
+            <div class="game-controls">
+                <button class="btn" id="startGameBtn" onclick="startGame()" style="display: none;">Start Game (Need 10+ players)</button>
+                <button class="btn" id="leaveRoomBtn" onclick="leaveRoom()">Leave Room</button>
+            </div>
+        </div>
+
+        <div id="errorContainer"></div>
+    </div>
+
+    <script>
+        const COLORS = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'];
+        // Auto-detect server URL - works for both development and production
+        const SERVER_URL = (() => {
+            const origin = window.location.origin;
+            // If running on same origin (production), use same origin
+            // Otherwise, use localhost:3000 for development
+            if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
+                return 'http://localhost:3000';
+            }
+            // For production, assume server is on same domain
+            return origin;
+        })();
+        
+        let socket = null;
+        let currentRoomId = null;
+        let playerName = `Player${Math.floor(Math.random() * 1000)}`;
+        let playerChoice = null;
+        let gameState = {
+            gameState: 'waiting',
+            playerCount: 0,
+            colorCounts: {},
+            timer: 25
+        };
+
+        // Initialize Socket.IO connection
+        function initSocket() {
+            socket = io(SERVER_URL);
+
+            socket.on('connect', () => {
+                console.log('Connected to server');
+                updateConnectionStatus(true);
+                refreshRooms();
+            });
+
+            socket.on('disconnect', () => {
+                console.log('Disconnected from server');
+                updateConnectionStatus(false);
+            });
+
+            socket.on('error', (data) => {
+                showError(data.message || 'An error occurred');
+            });
+
+            socket.on('rooms-list', (rooms) => {
+                displayRooms(rooms);
+            });
+
+            socket.on('joined-room', (data) => {
+                currentRoomId = data.roomId;
+                gameState = data.roomInfo;
+                showGameScreen();
+                updateGameDisplay();
+            });
+
+            socket.on('player-joined', (data) => {
+                gameState = data.roomInfo;
+                updateGameDisplay();
+            });
+
+            socket.on('player-left', (data) => {
+                gameState = data.roomInfo;
+                updateGameDisplay();
+            });
+
+            socket.on('game-started', (data) => {
+                gameState.gameState = 'playing';
+                gameState.timer = data.timer;
+                gameState.colorCounts = data.colorCounts;
+                startGameUI();
+            });
+
+            socket.on('timer-update', (data) => {
+                gameState.timer = data.timeLeft;
+                gameState.colorCounts = data.colorCounts;
+                updateTimer();
+                updateColorDistribution();
+            });
+
+            socket.on('color-selected', (data) => {
+                gameState.colorCounts = data.colorCounts;
+                updateColorDistribution();
+            });
+
+            socket.on('game-ended', (data) => {
+                endGame(data);
+            });
+
+            socket.on('room-reset', (data) => {
+                gameState = {
+                    gameState: 'waiting',
+                    playerCount: data.playerCount,
+                    colorCounts: {},
+                    timer: 25
+                };
+                resetGameUI();
+                updateGameDisplay();
+            });
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (connected) {
+                statusEl.textContent = '✓ Connected to server';
+                statusEl.className = 'connection-status connected';
+            } else {
+                statusEl.textContent = '✗ Disconnected from server';
+                statusEl.className = 'connection-status disconnected';
+            }
+        }
+
+        function refreshRooms() {
+            if (socket && socket.connected) {
+                socket.emit('get-rooms');
+            }
+        }
+
+        function displayRooms(rooms) {
+            const roomsList = document.getElementById('roomsList');
+            
+            if (rooms.length === 0) {
+                roomsList.innerHTML = '<p>No available rooms. Create a new one!</p>';
+                return;
+            }
+
+            roomsList.innerHTML = rooms.map(room => `
+                <div class="room-card ${room.canStart ? 'can-start' : ''}" onclick="joinRoom('${room.roomId}')">
+                    <h4>${room.roomId}</h4>
+                    <p>Players: ${room.playerCount}/${room.maxPlayers}</p>
+                    <p style="font-size: 0.8rem; margin-top: 5px;">
+                        ${room.canStart ? '✓ Ready to start' : `Need ${room.minPlayers - room.playerCount} more`}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function createNewRoom() {
+            if (!socket || !socket.connected) {
+                showError('Not connected to server');
+                return;
+            }
+            joinRoom(null);
+        }
+
+        function joinRoom(roomId) {
+            if (!socket || !socket.connected) {
+                showError('Not connected to server');
+                return;
+            }
+            socket.emit('join-room', { roomId, playerName });
+        }
+
+        function leaveRoom() {
+            if (socket && socket.connected) {
+                socket.emit('leave-room');
+            }
+            currentRoomId = null;
+            showRoomSelection();
+        }
+
+        function startGame() {
+            if (!socket || !socket.connected) {
+                showError('Not connected to server');
+                return;
+            }
+            socket.emit('start-game');
+        }
+
+        function selectColor(color) {
+            if (gameState.gameState !== 'playing') return;
+            if (!socket || !socket.connected) return;
+
+            playerChoice = color;
+            socket.emit('select-color', { color });
+
+            // Update UI immediately
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-color="${color}"]`).classList.add('selected');
+        }
+
+        function showRoomSelection() {
+            document.getElementById('roomSelectionScreen').style.display = 'block';
+            document.getElementById('gameScreen').style.display = 'none';
+        }
+
+        function showGameScreen() {
+            document.getElementById('roomSelectionScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+        }
+
+        function updateGameDisplay() {
+            document.getElementById('roomIdDisplay').textContent = currentRoomId || '-';
+            document.getElementById('totalPlayers').textContent = `${gameState.playerCount}/100`;
+            
+            const statusText = gameState.gameState === 'waiting' 
+                ? `Waiting (${gameState.playerCount}/10 min)` 
+                : gameState.gameState === 'ready' 
+                ? 'Ready to start' 
+                : gameState.gameState === 'playing' 
+                ? 'Game in progress' 
+                : 'Game ended';
+            
+            document.getElementById('roomStatus').textContent = statusText;
+            document.getElementById('gamePhase').textContent = getGamePhaseText();
+
+            // Show/hide start button
+            const startBtn = document.getElementById('startGameBtn');
+            if (gameState.gameState === 'waiting' && gameState.playerCount >= 10) {
+                startBtn.style.display = 'inline-block';
+                startBtn.textContent = `Start Game (${gameState.playerCount} players ready)`;
+            } else {
+                startBtn.style.display = 'none';
+            }
+        }
+
+        function getGamePhaseText() {
+            if (gameState.gameState === 'waiting') {
+                return `Waiting for players... (${gameState.playerCount}/10 minimum)`;
+            } else if (gameState.gameState === 'playing') {
+                return 'Game in progress - Choose your color!';
+            } else if (gameState.gameState === 'ended') {
+                return 'Game ended!';
+            }
+            return 'Waiting...';
+        }
+
+        function startGameUI() {
+            document.getElementById('countdownContainer').style.display = 'block';
+            document.getElementById('colorsGrid').style.display = 'grid';
+            document.getElementById('distributionChart').style.display = 'block';
+            document.getElementById('startGameBtn').style.display = 'none';
+            document.getElementById('winnerAnnouncement').style.display = 'none';
+
+            // Enable color selection
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('disabled');
+                const color = option.getAttribute('data-color');
+                option.onclick = () => selectColor(color);
+            });
+
+            updateTimer();
+        }
+
+        function updateTimer() {
+            const countdownEl = document.getElementById('countdown');
+            if (countdownEl && gameState.timer !== undefined) {
+                countdownEl.textContent = gameState.timer;
+            }
+        }
+
+        function updateColorDistribution() {
+            const totalPlayers = gameState.playerCount || 1;
+
+            COLORS.forEach(color => {
+                const count = gameState.colorCounts[color] || 0;
+                document.getElementById(`${color}Count`).textContent = count;
+
+                const percentage = (count / totalPlayers) * 100;
+                const bar = document.getElementById(`${color}Bar`);
+                if (bar) {
+                    bar.style.width = `${percentage}%`;
+                    bar.textContent = count;
+                }
+            });
+        }
+
+        function endGame(data) {
+            gameState.gameState = 'ended';
+
+            // Disable color selection
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.add('disabled');
+                option.onclick = null;
+            });
+
+            // Display results
+            const announcement = document.getElementById('winnerAnnouncement');
+            announcement.style.display = 'block';
+
+            const playerWon = data.winners.includes(playerChoice);
+            let message = `🎉 GAME RESULTS 🎉<br><br>`;
+            message += `Winning Color(s): ${data.winners.map(c => c.toUpperCase()).join(', ')}<br>`;
+            message += `Players who chose winning color: ${data.minCount}<br><br>`;
+
+            if (playerChoice === null) {
+                message += `😞 You didn't select a color.`;
+            } else if (playerWon) {
+                message += `🏆 CONGRATULATIONS! YOU WON! 🏆<br>You chose ${playerChoice.toUpperCase()}!`;
+            } else {
+                message += `😞 You didn't win this time. You chose ${playerChoice?.toUpperCase() || 'no color'}.`;
+            }
+
+            announcement.innerHTML = message;
+        }
+
+        function resetGameUI() {
+            document.getElementById('countdownContainer').style.display = 'none';
+            document.getElementById('colorsGrid').style.display = 'none';
+            document.getElementById('distributionChart').style.display = 'none';
+            document.getElementById('winnerAnnouncement').style.display = 'none';
+
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('selected', 'disabled');
+                option.onclick = null;
+            });
+
+            playerChoice = null;
+        }
+
+        function showError(message) {
+            const errorContainer = document.getElementById('errorContainer');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            errorContainer.appendChild(errorDiv);
+
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initSocket();
+        });
+    </script>
+</body>
+</html>

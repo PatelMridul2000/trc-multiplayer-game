@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Room of Colors - TRC</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>TRC</h1>
+                <span>The Room of Colors</span>
+            </div>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="home.html" class="nav-link active">Home</a></li>
+                    <li><a href="profile.html" class="nav-link">My Profile</a></li>
+                    <li><a href="account.html" class="nav-link">Account</a></li>
+                    <li><a href="rules.html" class="nav-link">Rules</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                    <li><a href="logout.html" class="nav-link logout">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Hero Section -->
+            <section class="hero">
+                <h2>Welcome to The Room of Colors!</h2>
+                <p>Experience the ultimate color matching game with friends or challenge yourself against AI opponents.</p>
+            </section>
+
+            <!-- Advertisement Section -->
+            <section class="ad-section">
+                <div class="ad-banner">
+                    <div class="ad-content">
+                        <h3>🎮 Special Gaming Offer!</h3>
+                        <p>Get 50% off on Premium Gaming Accessories - Limited Time Only!</p>
+                        <button class="ad-btn">Shop Now</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Game Mode Selection -->
+            <section class="game-modes">
+                <h3>Choose Your Game Mode</h3>
+                <div class="mode-buttons">
+                    <button class="mode-btn practice-btn" id="practiceBtn">
+                        <div class="btn-icon">🎯</div>
+                        <h4>Play for Practice</h4>
+                        <p>Improve your skills without any stakes</p>
+                    </button>
+                    <button class="mode-btn earn-btn" id="earnBtn">
+                        <div class="btn-icon">💰</div>
+                        <h4>Play for Earn</h4>
+                        <p>Play with real rewards and prizes</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Practice Options (Hidden by default) -->
+            <section class="practice-options" id="practiceOptions" style="display: none;">
+                <h3>Practice Mode Options</h3>
+                <div class="option-buttons">
+                    <button class="option-btn" onclick="window.location.href='pages/play-with-people.html'">
+                        <div class="btn-icon">👥</div>
+                        <h4>Play with Real People</h4>
+                        <p>Join multiplayer rooms with other players</p>
+                    </button>
+                    <button class="option-btn" onclick="window.location.href='pages/play-with-bot.html'">
+                        <div class="btn-icon">🤖</div>
+                        <h4>Play with Bot</h4>
+                        <p>Challenge our AI opponent</p>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <!-- Footer Advertisement -->
+            <div class="footer-ad">
+                <div class="ad-banner footer-banner">
+                    <div class="ad-content">
+                        <h4>🚀 Boost Your Gaming Experience!</h4>
+                        <p>Premium tools and strategies for competitive gaming</p>
+                        <button class="ad-btn">Learn More</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile App Download -->
+            <div class="mobile-app-section">
+                <div class="app-download">
+                    <div class="app-info">
+                        <h4>📱 Download Our Mobile Application</h4>
+                        <p>Play TRC on the go! Available for iOS and Android devices.</p>
+                    </div>
+                    <div class="app-buttons">
+                        <button class="app-btn ios-btn">
+                            <span>📱 App Store</span>
+                        </button>
+                        <button class="app-btn android-btn">
+                            <span>🤖 Google Play</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Links -->
+            <div class="footer-links">
+                <div class="footer-section">
+                    <h5>Game</h5>
+                    <ul>
+                        <li><a href="rules.html">How to Play</a></li>
+                        <li><a href="tournaments.html">Tournaments</a></li>
+                        <li><a href="leaderboard.html">Leaderboard</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h5>Support</h5>
+                    <ul>
+                        <li><a href="help.html">Help Center</a></li>
+                        <li><a href="contact.html">Contact Us</a></li>
+                        <li><a href="feedback.html">Feedback</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h5>Legal</h5>
+                    <ul>
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">Terms of Service</a></li>
+                        <li><a href="cookies.html">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 The Room of Colors (TRC). All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
